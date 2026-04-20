@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Holiday Tracker | Liquid Glass</title>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --text-color: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            overflow: hidden;
+            color: var(--text-color);
+        }
+
+        /* Animated Liquid Background Blobs */
+        .blob {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(180deg, rgba(47, 184, 255, 0.42) 31.77%, #5c05ff 100%);
+            filter: blur(80px);
+            border-radius: 50%;
+            z-index: -1;
+            animation: move 20s infinite alternate;
+        }
+
+        @keyframes move {
+            from { transform: translate(-20%, -20%); }
+            to { transform: translate(20%, 20%); }
+        }
+
+        /* Glass Container */
+        .container {
+            padding: 40px;
+            width: 90%;
+            max-width: 450px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            text-align: center;
+            position: relative;
+        }
+
+        h1 { font-weight: 300; letter-spacing: 2px; margin-bottom: 10px; }
+        .status { font-size: 1.2rem; margin: 20px 0; opacity: 0.9; }
+        .days-left { font-size: 3rem; font-weight: 700; margin: 10px 0; }
+        .sub-text { font-size: 0.9rem; opacity: 0.6; }
+
+        .holiday-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(0, 255, 136, 0.2);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 50px;
+            color: #00ff88;
+            margin-top: 15px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="blob"></div>
+
+    <div class="container">
+        <h1 id="current-date">--</h1>
+        <div class="status" id="status-msg">Checking calendar...</div>
+        <div class="days-left" id="countdown">0</div>
+        <div class="sub-text">Days until your next Saturday holiday</div>
+        <div id="holiday-badge" class="holiday-badge">It's your holiday today! 🥳</div>
+    </div>
+
+    <script>
+        function getNextHoliday() {
+            const now = new Date();
+            let checkDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            
+            // Set time to midnight for accurate day calculation
+            checkDate.setHours(0, 0, 0, 0);
+
+            while (true) {
+                const dayOfWeek = checkDate.getDay(); // 0 = Sun, 6 = Sat
+                
+                if (dayOfWeek === 6) {
+                    const date = checkDate.getDate();
+                    // Determine which Saturday of the month this is
+                    const weekNum = Math.ceil(date / 7);
+                    
+                    if (weekNum === 2 || weekNum === 4) {
+                        return checkDate;
+                    }
+                }
+                // Move to next day (JS Date handles leap years/month rolls automatically)
+                checkDate.setDate(checkDate.getDate() + 1);
+            }
+        }
+
+        function updateUI() {
+            const now = new Date();
+            now.setHours(0,0,0,0);
+            
+            const nextHoliday = getNextHoliday();
+            const diffTime = nextHoliday.getTime() - now.getTime();
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            // Display current date
+            const options = { weekday: 'long', month: 'long', day: 'numeric' };
+            document.getElementById('current-date').innerText = now.toLocaleDateString(undefined, options);
+
+            const badge = document.getElementById('holiday-badge');
+            const countdownEl = document.getElementById('countdown');
+            const statusEl = document.getElementById('status-msg');
+
+            if (diffDays === 0) {
+                const weekNum = Math.ceil(now.getDate() / 7);
+                statusEl.innerText = `It's the ${weekNum === 2 ? '2nd' : '4th'} Saturday!`;
+                countdownEl.innerText = "0";
+                badge.style.display = "inline-block";
+            } else {
+                const weekNum = Math.ceil(nextHoliday.getDate() / 7);
+                statusEl.innerText = `Next: ${weekNum === 2 ? '2nd' : '4th'} Saturday`;
+                countdownEl.innerText = diffDays;
+                badge.style.display = "none";
+            }
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
